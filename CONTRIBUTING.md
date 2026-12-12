@@ -10,7 +10,7 @@ Add one file, `frames/<id>.json`. No code changes are needed.
 | `name` | yes | Display name. |
 | `summary` | no | The workflow in one line, shown by `frame list`. |
 | `homepage`, `author` | no | Credit and a link. |
-| `install` | no | Command shown when the framework is not installed. |
+| `install` | no | Commands `frame install` runs, each a list of arguments: `[["claude", "plugin", "install", "x@y"]]`. No shell is used; a leading `~/` is expanded. Use the framework's official install steps only. |
 | `detect.plugins` | one of these four | Claude Code plugin names, without the `@marketplace` part. |
 | `detect.sources` | | `owner/repo` sources as recorded by the `skills` CLI lock file. `*` is a wildcard. |
 | `detect.roots` | | Folder names under a skills directory that hold the framework's checkout (gstack uses `gstack`). |

@@ -4,7 +4,7 @@
   "author": "Jesse Vincent (obra)",
   "homepage": "https://github.com/obra/superpowers",
   "summary": "brainstorm → write plan → execute plan → review",
-  "install": "claude plugin install superpowers@claude-plugins-official",
+  "install": [["claude", "plugin", "install", "superpowers@claude-plugins-official"]],
   "detect": {
     "plugins": ["superpowers"],
     "sources": ["obra/superpowers"],

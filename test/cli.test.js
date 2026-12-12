@@ -68,7 +68,8 @@ test('use refuses a framework that is not installed and changes nothing', async 
   const { code, text } = await box.run('use', 'gstack');
   assert.equal(code, 1);
   assert.match(text, /not installed/);
-  assert.match(text, /git clone/);
+  assert.match(text, /frame install gstack/);
+  assert.deepEqual(box.ran, []);
   assert.ok(!box.exists(LOCAL));
 });
 
@@ -170,4 +171,39 @@ test('a broken settings file is reported, never overwritten', async () => {
   assert.equal(code, 2);
   assert.match(text, /not valid JSON/);
   assert.equal((await import('node:fs')).readFileSync(box.path(LOCAL), 'utf8'), '{ not json');
+});
+
+test('install runs the manifest commands, then switches in the same step', async () => {
+  const box = sandbox();
+  box.skill('home/.claude/skills', 'poteto-mode');
+  box.onRun = (bin, args) => {
+    if (args.join(' ') === 'plugin install superpowers@claude-plugins-official') box.plugin('superpowers@claude-plugins-official', ['brainstorming']);
+  };
+  const { code, text } = await box.run('install', 'superpowers');
+  assert.equal(code, 0, text);
+  assert.deepEqual(box.ran, [['claude', 'plugin', 'install', 'superpowers@claude-plugins-official']]);
+  assert.match(text, /Superpowers is on/);
+  assert.equal(box.json(LOCAL).skillOverrides['poteto-mode'], 'off');
+});
+
+test('install expands ~ and reports a failed command without switching', async () => {
+  const box = sandbox();
+  box.skill('home/.claude/skills', 'poteto-mode');
+  box.onRun = () => {
+    throw Object.assign(new Error('boom'), { status: 1 });
+  };
+  const { code, text } = await box.run('use', 'gstack', '--install');
+  assert.equal(code, 2);
+  assert.match(text, /failed \(exit 1\)\. Nothing was switched/);
+  assert.equal(box.ran[0].at(-1), box.path('home/.claude/skills/gstack'));
+  assert.ok(!box.exists(LOCAL));
+});
+
+test('doctor does not call gstack a double install when its plugin is only the installer', async () => {
+  const box = sandbox();
+  box.plugin('gstack@gstack', []);
+  box.skill('home/.claude/skills', 'office-hours');
+  await box.run('use', 'gstack');
+  const { code, text } = await box.run('doctor');
+  assert.equal(code, 0, text);
 });

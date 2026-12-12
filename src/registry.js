@@ -30,7 +30,11 @@ export function validate(frame, file) {
       fail(`"detect.${key}" must be a list of non-empty strings`);
     }
   }
-  return { phases: {}, alwaysLoaded: [], ...frame, detect: d };
+  const install = frame.install ?? [];
+  if (!(Array.isArray(install) && install.every((cmd) => Array.isArray(cmd) && cmd.length && cmd.every((a) => typeof a === 'string')))) {
+    fail('"install" must be a list of commands, each a list of strings, e.g. [["claude", "plugin", "install", "x@y"]]');
+  }
+  return { phases: {}, alwaysLoaded: [], ...frame, install, detect: d };
 }
 
 /** Built-in manifests, overridden or extended by ~/.claude/frame/frames/*.json. */

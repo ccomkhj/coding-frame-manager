@@ -4,7 +4,7 @@
   "author": "Garry Tan",
   "homepage": "https://github.com/garrytan/gstack",
   "summary": "office hours → autoplan → build → review → QA → ship",
-  "install": "git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.claude/skills/gstack && ~/.claude/skills/gstack/setup",
+  "install": [["git", "clone", "--single-branch", "--depth", "1", "https://github.com/garrytan/gstack.git", "~/.claude/skills/gstack"], ["~/.claude/skills/gstack/setup"]],
   "detect": {
     "plugins": ["gstack"],
     "sources": ["garrytan/gstack"],

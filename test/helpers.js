@@ -35,9 +35,13 @@ export function sandbox() {
       reg.plugins[id] = [{ scope: 'user', installPath }];
       box.write(file, reg);
     },
+    ran: [],
+    /** Stand-in for execFileSync; tests set this to fake what an installer leaves on disk. */
+    onRun: () => {},
     async run(...argv) {
       const lines = [];
-      const code = await main([...argv, '--no-color'], { cwd: proj, home, env: {}, out: (l) => lines.push(l), err: (l) => lines.push(l) });
+      const run = (bin, args) => (box.ran.push([bin, ...args]), box.onRun(bin, args));
+      const code = await main([...argv, '--no-color'], { cwd: proj, home, env: {}, run, out: (l) => lines.push(l), err: (l) => lines.push(l) });
       return { code, text: lines.join('\n') };
     },
   };

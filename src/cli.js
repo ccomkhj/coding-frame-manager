@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { makeContext } from './context.js';
 import { loadFrames } from './registry.js';
@@ -14,6 +15,7 @@ Usage
   frame                     show what is on and what it costs in context
   frame use <name>          turn one framework on and every other one off
   frame use                 apply the framework pinned in .frame
+  frame install <name>      install a framework, then turn it on
   frame off                 turn every framework off (plain Claude Code)
   frame reset               undo everything frame changed in this scope
   frame list                frameworks frame knows about
@@ -22,19 +24,20 @@ Usage
 
 Options
   -g, --global              change ~/.claude/settings.json instead of this project
+  --install                 with "use": install the framework first if it is missing
   --pin                     with "use": also write .frame so the project remembers
   -n, --dry-run             show the changes without writing anything
   --json                    with status/list: machine-readable output
   --no-color                plain output (NO_COLOR is honoured too)
 
-Nothing is installed, moved or deleted. frame only flips Claude Code's own
-switches (enabledPlugins, skillOverrides) and remembers what they were.
+Switching never installs, moves or deletes anything. frame only flips Claude
+Code's own switches (enabledPlugins, skillOverrides) and remembers what they were.
 Restart Claude Code, or run /reload-plugins, after switching.`;
 
 function parseArgs(argv) {
   const flags = {};
   const args = [];
-  const names = { '-g': 'global', '--global': 'global', '--pin': 'pin', '-n': 'dryRun', '--dry-run': 'dryRun', '--json': 'json', '--no-color': 'noColor', '-h': 'help', '--help': 'help', '-v': 'version', '--version': 'version' };
+  const names = { '-g': 'global', '--global': 'global', '--pin': 'pin', '--install': 'install', '-n': 'dryRun', '--dry-run': 'dryRun', '--json': 'json', '--no-color': 'noColor', '-h': 'help', '--help': 'help', '-v': 'version', '--version': 'version' };
   for (const a of argv) {
     if (names[a]) flags[names[a]] = true;
     else if (a.startsWith('-')) throw new Error(`Unknown option ${a}. Run "frame --help".`);
@@ -68,7 +71,7 @@ function readPin(ctx) {
 }
 
 function cheatSheet(frame, c) {
-  return Object.entries(frame.phases).map(([phase, cmds]) => `  ${c.dim(phase.padEnd(8))}${cmds.map((n) => `/${n}`).join('  ')}`);
+  return Object.entries(frame.phases).map(([phase, cmds]) => `  ${c.dim(phase.padEnd(9))}${cmds.map((n) => `/${n}`).join('  ')}`);
 }
 
 function findFrame(frames, id) {
@@ -86,15 +89,36 @@ function commit(ctx, scope, plan, flags, out) {
   writeJson(ctx.files.state, state);
 }
 
-function cmdSwitch(ctx, frames, flags, target, out, c) {
+const showInstall = (frame) => frame.install.map((cmd) => cmd.join(' '));
+
+/** Run a framework's own install commands. No shell: each command is an argument list from the manifest. */
+function runInstall(ctx, frame, flags, out, run) {
+  if (!frame.install.length) throw new Error(`${frame.name} has no install commands in its manifest. See ${frame.homepage ?? 'its documentation'}.`);
+  for (const cmd of frame.install) {
+    out(`$ ${cmd.join(' ')}`);
+    if (flags.dryRun) continue;
+    const [bin, ...args] = cmd.map((a) => (a.startsWith('~/') ? path.join(ctx.home, a.slice(2)) : a));
+    try {
+      run(bin, args, { stdio: 'inherit', cwd: ctx.projectRoot, env: { ...process.env, HOME: ctx.home } });
+    } catch (e) {
+      throw new Error(`"${cmd.join(' ')}" failed (${e.code === 'ENOENT' ? `${bin} is not installed` : `exit ${e.status ?? e.message}`}). Nothing was switched.`);
+    }
+  }
+}
+
+function cmdSwitch(ctx, frames, flags, target, out, c, run) {
   let found = scan(ctx, frames);
   const scope = scopeOf(ctx, flags, found);
   if (target) {
-    const info = summarize(target, found);
-    if (!info.installed) {
-      out(`${c.red('✘')} ${target.name} is not installed. Nothing changed.`);
-      if (target.install) out(`  Install it with:\n    ${target.install}`);
-      return 1;
+    if (!summarize(target, found).installed) {
+      if (!flags.install) {
+        out(`${c.red('✘')} ${target.name} is not installed. Nothing changed.`, `  Install and switch in one step:  frame install ${target.id}`);
+        return 1;
+      }
+      runInstall(ctx, target, flags, out, run);
+      if (flags.dryRun) return out('Dry run: nothing installed or switched.'), 0;
+      found = scan(ctx, frames);
+      if (!summarize(target, found).installed) throw new Error(`The install commands ran but frame cannot find ${target.name}. Run "frame doctor".`);
     }
   }
   const scopeState = readJson(ctx.files.state, { scopes: {} }).scopes?.[scope.file];
@@ -158,7 +182,7 @@ function cmdStatus(ctx, frames, flags, out, c, { all = false } = {}) {
     const mark = i.state === 'on' ? c.green('●') : i.state === 'partial' ? c.yellow('◐') : c.dim('○');
     const cost = i.installed ? `${String(i.skillCount).padStart(3)} skills  ≈${fmtTokens(i.state === 'off' ? i.tokens : i.liveTokens).padStart(5)} tokens${i.state === 'off' ? ' if on' : ''}` : '';
     out(`${mark} ${c.bold(i.frame.id.padEnd(width))}  ${colour[i.state](STATE_LABEL[i.state].padEnd(13))} ${cost}`);
-    if (all) out(c.dim(`    ${i.frame.summary ?? ''}`), ...(i.installed || !i.frame.install ? [] : [c.dim(`    install: ${i.frame.install}`)]));
+    if (all) out(c.dim(`    ${i.frame.summary ?? ''}`), ...(i.installed ? [] : [c.dim(`    install: frame install ${i.frame.id}`)]));
   }
   if (all) return 0;
   const live = infos.filter((i) => i.state === 'on' || i.state === 'partial');
@@ -182,7 +206,8 @@ function cmdDoctor(ctx, frames, flags, out, c) {
   for (const i of infos) {
     if (i.state === 'partial') problems.push(`${i.frame.id} is only partly on. Run "frame use ${i.frame.id}" or "frame off".`);
     const loose = i.skills.filter((s) => s.frames.length === 1);
-    if (i.plugins.length && loose.length) problems.push(`${i.frame.id} is installed twice: as plugin ${i.plugins[0].id} and as ${loose.length} loose skills. Every skill shows up twice; remove one install.`);
+    const shipped = new Set(i.plugins.flatMap((p) => p.skills.map((s) => s.name)));
+    if (loose.some((s) => shipped.has(s.name))) problems.push(`${i.frame.id} is installed twice: as plugin ${i.plugins[0].id} and as ${loose.length} loose skills. The same skills show up twice; remove one install.`);
     if (i.plugins.length > 1) problems.push(`${i.frame.id} is installed as ${i.plugins.length} plugins (${i.plugins.map((p) => p.id).join(', ')}). Keep one.`);
     if (i.state === 'off' || i.state === 'missing') {
       for (const h of i.hooks) problems.push(`${i.frame.id} is off but its ${h.event} hook in ${h.file} still runs. "frame use <name> --global" parks it.`);
@@ -211,7 +236,7 @@ function cmdStatusline(ctx, frames, out) {
 }
 
 /** @returns exit code */
-export async function main(argv, { cwd, home, env = process.env, out: write = console.log, err = console.error } = {}) {
+export async function main(argv, { cwd, home, env = process.env, out: write = console.log, err = console.error, run = execFileSync } = {}) {
   const out = (...lines) => write(lines.join('\n'));
   try {
     const { flags, args } = parseArgs(argv);
@@ -225,10 +250,14 @@ export async function main(argv, { cwd, home, env = process.env, out: write = co
       case 'use': {
         const id = name ?? readPin(ctx);
         if (!id) throw new Error(`Which framework? frame use <${frames.map((f) => f.id).join('|')}>  (or pin one in .frame)`);
-        return cmdSwitch(ctx, frames, flags, findFrame(frames, id), out, c);
+        return cmdSwitch(ctx, frames, flags, findFrame(frames, id), out, c, run);
+      }
+      case 'install': {
+        if (!name) throw new Error(`Which framework? frame install <${frames.map((f) => f.id).join('|')}>`);
+        return cmdSwitch(ctx, frames, { ...flags, install: true }, findFrame(frames, name), out, c, run);
       }
       case 'off':
-        return cmdSwitch(ctx, frames, flags, null, out, c);
+        return cmdSwitch(ctx, frames, flags, null, out, c, run);
       case 'reset':
         return cmdReset(ctx, frames, flags, out, c);
       case 'status':
@@ -242,7 +271,7 @@ export async function main(argv, { cwd, home, env = process.env, out: write = co
         return cmdStatusline(ctx, frames, out);
       default:
         // `frame superpowers` is what people type first; let it work.
-        if (frames.some((f) => f.id === cmd)) return cmdSwitch(ctx, frames, flags, findFrame(frames, cmd), out, c);
+        if (frames.some((f) => f.id === cmd)) return cmdSwitch(ctx, frames, flags, findFrame(frames, cmd), out, c, run);
         throw new Error(`Unknown command "${cmd}". Run "frame --help".`);
     }
   } catch (e) {

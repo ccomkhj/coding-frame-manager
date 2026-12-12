@@ -4,7 +4,7 @@
   "author": "Lauren Tan (poteto)",
   "homepage": "https://github.com/cursor/plugins/tree/main/pstack",
   "summary": "poteto-mode picks a playbook: interrogate → architect → build → prove it works",
-  "install": "claude plugin marketplace add cursor/plugins && claude plugin install pstack@cursor-plugins",
+  "install": [["claude", "plugin", "marketplace", "add", "cursor/plugins"], ["claude", "plugin", "install", "pstack@cursor-plugins"]],
   "detect": {
     "plugins": ["pstack"],
     "sources": ["cursor/plugins", "*/pstack", "*/pstack-*"],

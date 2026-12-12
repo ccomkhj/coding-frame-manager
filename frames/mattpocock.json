@@ -4,7 +4,7 @@
   "author": "Matt Pocock",
   "homepage": "https://github.com/mattpocock/skills",
   "summary": "grill → spec → tickets → implement → review",
-  "install": "claude plugin install mattpocock-skills@claude-plugins-official",
+  "install": [["claude", "plugin", "install", "mattpocock-skills@claude-plugins-official"]],
   "detect": {
     "plugins": ["mattpocock-skills"],
     "sources": ["mattpocock/skills"],
