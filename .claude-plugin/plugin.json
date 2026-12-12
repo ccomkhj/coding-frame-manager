@@ -1,0 +1,9 @@
+{
+  "name": "frame",
+  "version": "0.1.0",
+  "description": "Switch between coding frameworks (Superpowers, gstack, pstack, Matt Pocock's skills) with /frame. One on, the rest off.",
+  "homepage": "https://github.com/ccomkhj/coding-frame-manager",
+  "repository": "https://github.com/ccomkhj/coding-frame-manager",
+  "license": "MIT",
+  "keywords": ["skills", "frameworks", "context", "superpowers", "gstack", "pstack"]
+}

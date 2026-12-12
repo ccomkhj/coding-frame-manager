@@ -1,0 +1,8 @@
+{
+  "name": "coding-frame-manager",
+  "owner": { "name": "ccomkhj", "url": "https://github.com/ccomkhj" },
+  "description": "frame: one coding framework at a time.",
+  "plugins": [
+    { "name": "frame", "source": "./", "description": "Switch between coding frameworks with /frame. One on, the rest off.", "category": "development" }
+  ]
+}

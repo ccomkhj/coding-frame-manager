@@ -1,0 +1,22 @@
+{
+  "id": "gstack",
+  "name": "gstack",
+  "author": "Garry Tan",
+  "homepage": "https://github.com/garrytan/gstack",
+  "summary": "office hours → autoplan → build → review → QA → ship",
+  "install": "git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.claude/skills/gstack && ~/.claude/skills/gstack/setup",
+  "detect": {
+    "plugins": ["gstack"],
+    "sources": ["garrytan/gstack"],
+    "roots": ["gstack"],
+    "names": ["gstack", "gstack-*", "office-hours", "autoplan", "plan-ceo-review", "plan-eng-review", "plan-design-review", "plan-devex-review", "plan-tune", "land-and-deploy", "build-check", "careful", "freeze", "unfreeze", "guard", "qa", "qa-only", "review", "retro"],
+    "hookMarkers": ["skills/gstack/", "/gstack/bin/", "gstack-"]
+  },
+  "phases": {
+    "think": ["office-hours"],
+    "plan": ["autoplan", "plan-ceo-review", "plan-eng-review"],
+    "review": ["review"],
+    "test": ["qa"],
+    "ship": ["gstack-ship"]
+  }
+}

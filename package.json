@@ -1,0 +1,13 @@
+{
+  "name": "coding-frame-manager",
+  "version": "0.1.0",
+  "description": "nvm for AI coding frameworks. Switch between Superpowers, gstack, pstack and Matt Pocock's skills in Claude Code with one command, and see what each one costs in context.",
+  "type": "module",
+  "bin": { "frame": "bin/frame.js" },
+  "files": ["bin", "src", "frames", "skills", ".claude-plugin"],
+  "scripts": { "test": "node --test test/*.test.js" },
+  "engines": { "node": ">=18" },
+  "keywords": ["claude-code", "agent-skills", "superpowers", "gstack", "pstack", "skills", "context-engineering", "cli"],
+  "repository": { "type": "git", "url": "git+https://github.com/ccomkhj/coding-frame-manager.git" },
+  "license": "MIT"
+}

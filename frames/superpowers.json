@@ -1,0 +1,22 @@
+{
+  "id": "superpowers",
+  "name": "Superpowers",
+  "author": "Jesse Vincent (obra)",
+  "homepage": "https://github.com/obra/superpowers",
+  "summary": "brainstorm → write plan → execute plan → review",
+  "install": "claude plugin install superpowers@claude-plugins-official",
+  "detect": {
+    "plugins": ["superpowers"],
+    "sources": ["obra/superpowers"],
+    "names": ["using-superpowers", "diagnosing-superpowers", "writing-plans", "executing-plans", "subagent-driven-development", "requesting-code-review", "receiving-code-review", "finishing-a-development-branch", "verification-before-completion", "dispatching-parallel-agents", "using-git-worktrees", "systematic-debugging", "test-driven-development", "brainstorming", "writing-skills"]
+  },
+  "alwaysLoaded": ["using-superpowers"],
+  "phases": {
+    "think": ["brainstorming"],
+    "plan": ["writing-plans"],
+    "build": ["executing-plans", "subagent-driven-development", "test-driven-development"],
+    "debug": ["systematic-debugging"],
+    "review": ["requesting-code-review"],
+    "ship": ["finishing-a-development-branch"]
+  }
+}

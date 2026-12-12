@@ -1,0 +1,21 @@
+{
+  "id": "pstack",
+  "name": "pstack",
+  "author": "Lauren Tan (poteto)",
+  "homepage": "https://github.com/cursor/plugins/tree/main/pstack",
+  "summary": "poteto-mode picks a playbook: interrogate → architect → build → prove it works",
+  "install": "claude plugin marketplace add cursor/plugins && claude plugin install pstack@cursor-plugins",
+  "detect": {
+    "plugins": ["pstack"],
+    "sources": ["cursor/plugins", "*/pstack", "*/pstack-*"],
+    "names": ["poteto-mode", "poteto-help", "setup-pstack", "principle-*", "unslop", "bro", "how", "why", "arena", "swarm", "interrogate", "reframe", "reflect", "sharpen", "architect", "blast-radius", "show-me-your-work", "figure-it-out", "in-your-own-words", "automate-me", "benchmark-checklist", "statechart", "no-comments", "no-prose", "ketchup", "ketchup-video", "recall", "correct", "technical-writing", "typescript-best-practices", "tdd", "teach"]
+  },
+  "phases": {
+    "start": ["poteto-mode"],
+    "think": ["interrogate", "reframe", "how", "why"],
+    "plan": ["architect", "arena"],
+    "build": ["tdd", "swarm"],
+    "review": ["blast-radius", "show-me-your-work", "unslop"],
+    "reflect": ["reflect"]
+  }
+}

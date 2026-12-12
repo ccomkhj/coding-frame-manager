@@ -1,0 +1,22 @@
+{
+  "id": "mattpocock",
+  "name": "Matt Pocock's skills",
+  "author": "Matt Pocock",
+  "homepage": "https://github.com/mattpocock/skills",
+  "summary": "grill → spec → tickets → implement → review",
+  "install": "claude plugin install mattpocock-skills@claude-plugins-official",
+  "detect": {
+    "plugins": ["mattpocock-skills"],
+    "sources": ["mattpocock/skills"],
+    "names": ["grill-me", "grill-with-docs", "grilling", "to-spec", "to-tickets", "implement", "implement-spec", "ask-matt", "setup-matt-pocock-skills", "wayfinder", "triage", "improve-codebase-architecture", "domain-modeling", "codebase-design", "diagnosing-bugs", "to-questionnaire", "wait-what", "writing-for-agents", "handoff", "tdd", "code-review", "prototype", "research", "retro", "teach", "wizard", "pr"]
+  },
+  "phases": {
+    "think": ["grill-me", "grill-with-docs"],
+    "spec": ["to-spec"],
+    "plan": ["to-tickets"],
+    "build": ["implement", "implement-spec", "tdd"],
+    "debug": ["diagnosing-bugs"],
+    "review": ["code-review"],
+    "ship": ["pr"]
+  }
+}
